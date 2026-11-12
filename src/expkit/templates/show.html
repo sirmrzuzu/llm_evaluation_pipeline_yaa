@@ -6,12 +6,16 @@
 <header class="topbar">
   <h1>Antwort {{ blind_id }}</h1>
   <span class="muted">Durchgang {{ pass_no }}</span>
-    {% if existing %}<span class="muted">bereits kodiert, Bearbeitung</span>{% endif %}
+  {% if existing %}<span class="muted">· bereits kodiert</span>{% endif %}
   <span class="spacer"></span>
+  {% if return_to == "flagged" %}
+    <a class="button" href="{{ url_for('flagged_list') }}">← Zur Flag-Liste</a>
+  {% endif %}
+  {% if prev_id is not none %}
+    <a class="button" href="{{ url_for('show_response', blind_id=prev_id) }}">← Zurück</a>
+  {% endif %}
+  <a class="button" href="{{ url_for('flagged_list') }}">⚑ Geflaggt</a>
   <button type="button" id="toggle-raw">Rohtext anzeigen</button>
-    {% if prev_id is not none %}
-  <a class="button" href="{{ url_for('show_response', blind_id=prev_id) }}">← Zurück</a>
-    {% endif %}
 </header>
 
 <div class="layout">
@@ -101,6 +105,15 @@
         <label class="field-label" for="comment">Kommentar</label>
         <textarea id="comment" name="comment" >{{ existing.comment or "" if existing else "" }}</textarea>
       </div>
+
+        {# --- Flag zur Nachkontrolle --- #}
+      <label class="flag-toggle">
+        <input type="checkbox" name="flagged" value="1" {% if flagged %}checked{% endif %}>
+        Zur Nachkontrolle markieren
+      </label>
+
+      {# Merkt sich, ob wir von der Flag-Liste kommen #}
+      <input type="hidden" name="return_to" value="{{ return_to }}">
 
       <div class="form-actions">
         <button type="submit" id="submit-btn">Speichern</button>
