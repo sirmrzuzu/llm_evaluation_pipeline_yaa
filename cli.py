@@ -1,11 +1,11 @@
 import argparse
 
-from src.expkit import config, build_requests, batch, coder_app, export
+from src.expkit import config, build_requests, batch, coder_app, export, fake_batch
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("step", choices=["prepare", "submit", "status", "fetch", "code", "export"])
+    p.add_argument("step", choices=["prepare", "fake", "submit", "status", "fetch", "code", "export"])
     p.add_argument("experiment")          # z. B. "exp1"
     args = p.parse_args()
 
@@ -13,6 +13,8 @@ def main():
     if args.step == "prepare":
         build_requests.prepare(cfg)
         print(config.summary(cfg))
+    elif args.step == "fake":
+        fake_batch.run(cfg)
     elif args.step == "submit":
         batch.submit(cfg)
     elif args.step == "status":
