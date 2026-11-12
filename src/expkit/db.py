@@ -61,9 +61,16 @@ def init_schema(conn):
                         tokens_in INTEGER,
                         tokens_out INTEGER,
                         reasoning_tokens INTEGER,
+                        num_websearch INTEGER,
                         model_returned TEXT,
                         error_message TEXT,
                         fetched_at  TEXT NOT NULL
+                    )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS flags (
+                        custom_id  TEXT NOT NULL REFERENCES requests (custom_id),
+                        pass_no    INTEGER NOT NULL,
+                        flagged_at TEXT NOT NULL,
+                        PRIMARY KEY (custom_id, pass_no)
                     )""")
 
 def _fetch_one(conn, sql, params):
@@ -132,8 +139,8 @@ def insert_responses(conn, rspns):
     with conn:
         new_rows = conn.executemany(
             """
-            INSERT INTO responses (custom_id, batch_id, text, api_status, incomplete_reason, tokens_in, tokens_out, reasoning_tokens, model_returned, error_message, fetched_at)
-            VALUES (:custom_id, :batch_id, :text, :api_status, :incomplete_reason, :tokens_in, :tokens_out, :reasoning_tokens, :model_returned, :error_message, :fetched_at)
+            INSERT INTO responses (custom_id, batch_id, text, api_status, incomplete_reason, tokens_in, tokens_out, reasoning_tokens, num_websearch, model_returned, error_message, fetched_at)
+            VALUES (:custom_id, :batch_id, :text, :api_status, :incomplete_reason, :tokens_in, :tokens_out, :reasoning_tokens, :num_websearch, :model_returned, :error_message, :fetched_at)
             ON CONFLICT(custom_id) DO NOTHING""",
             rspns,
         ).rowcount
@@ -193,6 +200,10 @@ def get_latest_codings(conn, pass_no):
             requests.repetition,
             responses.custom_id   AS response_id,
             responses.api_status,
+            responses.tokens_in,
+            responses.tokens_out,
+            responses.reasoning_tokens,
+            responses.num_websearch,
             responses.text IS NOT NULL AS has_text,
             codings.id            AS coding_id,
             codings.first_mentioned,
@@ -221,10 +232,44 @@ def get_approaches(conn, coding_id):
     ).fetchall()
     return [dict(r) for r in rows]
 
+def set_flag(conn, custom_id, pass_no):
+    flagged_at = datetime.now(timezone.utc).isoformat()
+    with conn:
+        conn.execute(
+            """
+            INSERT INTO flags (custom_id, pass_no, flagged_at)
+            VALUES (?,?,?)
+            ON CONFLICT (custom_id, pass_no) DO NOTHING""",(custom_id, pass_no, flagged_at))
 
-coding= {"id": 12, "custom_id": "...", "pass_no": 1, "first_mentioned": "rsa",
- "confidence": 80, "comment": "...", "coded_at": "...",
- "approaches": [
-     {"approach_id": "rsa",  "other_label": "", "category": "RMA", "r_code": 1},
-     {"approach_id": "diff", "other_label": "", "category": "NR",  "r_code": 0},
- ]}
+def clear_flag(conn, custom_id, pass_no):
+    with conn:
+        conn.execute(
+            "DELETE FROM flags WHERE custom_id = ? AND pass_no = ?",
+            (custom_id, pass_no),
+        )
+
+def is_flagged(conn, custom_id, pass_no):
+    row = conn.execute(
+        """
+        SELECT 1
+        FROM flags
+        WHERE custom_id = ? AND pass_no = ?""",
+        (custom_id, pass_no)
+    ).fetchone()
+    return row is not None
+
+def get_flagged(conn, pass_no):
+    rows = conn.execute(
+        """
+        SELECT requests.blind_id, flags.flagged_at, codings.comment, codings.coded_at
+        FROM flags
+        JOIN requests ON requests.custom_id = flags.custom_id
+        LEFT JOIN codings ON codings.id = (
+            SELECT MAX(c2.id) FROM codings c2
+            WHERE c2.custom_id = flags.custom_id AND c2.pass_no = flags.pass_no
+        )
+        WHERE flags.pass_no = ?
+        ORDER BY flags.flagged_at""",
+        (pass_no,),
+    ).fetchall()
+    return [dict(r) for r in rows]

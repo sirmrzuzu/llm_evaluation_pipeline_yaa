@@ -1,10 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-</body>
-</html>
+{% block title %}Geflaggte Kodierungen{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <h1>Geflaggte Kodierungen</h1>
+  <span class="muted">Durchgang {{ pass_no }} · {{ entries|length }} Einträge</span>
+  <span class="spacer"></span>
+  <a class="button" href="{{ url_for('index') }}">Weiter kodieren →</a>
+</header>
+
+{% if not entries %}
+  <p class="muted empty-state">Keine geflaggten Kodierungen.</p>
+{% else %}
+  <div class="table-card">
+    <table class="flag-table">
+      <thead>
+        <tr>
+          <th scope="col">Antwort</th>
+          <th scope="col">Kommentar</th>
+          <th scope="col">Geflaggt (UTC)</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in entries %}
+          {% set edit_url = url_for('show_response', blind_id=e.blind_id, return_to='flagged') %}
+          <tr>
+            <td class="nowrap">
+              <a class="id-link" href="{{ edit_url }}">#{{ e.blind_id }}</a>
+            </td>
+            <td class="comment-cell">{% if e.comment %}{{ e.comment }}{% else %}<span class="muted">kein Kommentar</span>{% endif %}</td>
+            <td class="nowrap muted">{{ e.flagged_at[:16]|replace("T", " ") }}</td>
+            <td class="actions">
+              <a class="button" href="{{ edit_url }}">Bearbeiten</a>
+              <form class="inline-form" method="post"
+                    action="{{ url_for('unflag', blind_id=e.blind_id) }}">
+                <button type="submit">Entflaggen</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

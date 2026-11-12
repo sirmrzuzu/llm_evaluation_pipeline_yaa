@@ -218,6 +218,45 @@
       font-weight: 600;
     }
     .hint { font-size: 0.8rem; }
+
+    /* ---------- Flags ---------- */
+    a.button { text-decoration: none; display: inline-block; }
+
+    .flag-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .flag-toggle input { accent-color: #e5a50a; margin: 0; cursor: pointer; }
+
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    .flag-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+    .flag-table th,
+    .flag-table td {
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .flag-table thead th { background: var(--panel); font-weight: 600; }
+    .flag-table tbody tr:last-child td { border-bottom: 0; }
+    .flag-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+    .flag-table .nowrap { white-space: nowrap; }
+    .flag-table .comment-cell { width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .flag-table .actions { white-space: nowrap; text-align: right; }
+    .flag-table .actions > * { margin-left: 0.4rem; }
+
+    .id-link { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .id-link:hover { text-decoration: underline; }
+    .inline-form { display: inline; margin: 0; }
+    .empty-state { padding: 2rem 0; }
   </style>
   <style>{{ code_css|safe }}</style>
 </head>

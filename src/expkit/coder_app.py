@@ -3,7 +3,8 @@ import random
 from flask import Flask, g, redirect, request, url_for, render_template, app, current_app, abort, config
 
 from src.expkit.config import load_cfg, paths
-from src.expkit.db import connect, get_all_requests, count_requests, get_response, save_coding, get_coding
+from src.expkit.db import connect, get_all_requests, count_requests, get_response, save_coding, get_coding, is_flagged, \
+    clear_flag, set_flag, get_flagged
 from src.expkit.markdown_render import CODE_CSS, render_markdown
 
 
@@ -48,12 +49,21 @@ def create_app(cfg, pass_no):
             abort(404)
 
         if request.method == "POST":
+            custom_id = b_mapping[blind_id]
             coding, approaches = parse_form(
                 request.form,
                 current_app.config["APPROACHES"],
                 current_app.config["CATEGORIES"],
             )
-            save_coding(conn, b_mapping[blind_id], pass_no, coding, approaches)
+            save_coding(conn, custom_id, pass_no, coding, approaches)
+
+            if "flagged" in request.form:
+                set_flag(conn, custom_id, pass_no)
+            else:
+                clear_flag(conn, custom_id, pass_no)
+
+            if request.form.get("return_to") == "flagged":
+                return redirect(url_for("flagged_list"))
             return redirect(url_for("index"))
 
         coding = get_coding(conn, b_mapping[blind_id], pass_no)
@@ -79,8 +89,23 @@ def create_app(cfg, pass_no):
                                existing_cats= existing_cats,
                                existing_r = existing_r,
                                existing_other = existing_other,
-                               prev_id = prev_id
+                               prev_id = prev_id,
+                               flagged=is_flagged(conn, b_mapping[blind_id], pass_no),
+                               return_to=request.args.get("return_to", ""),
         )
+
+    @app.route("/flagged")
+    def flagged_list():
+        entries = get_flagged(get_conn(), pass_no)
+        return render_template("flagged.html", entries=entries, pass_no=pass_no)
+
+    @app.route("/unflag/<int:blind_id>", methods=["POST"])
+    def unflag(blind_id):
+        b_mapping = current_app.config["BLIND_MAPPING"]
+        if blind_id not in b_mapping:
+            abort(404)
+        clear_flag(get_conn(), b_mapping[blind_id], pass_no)
+        return redirect(url_for("flagged_list"))
 
     @app.route("/done")
     def done():

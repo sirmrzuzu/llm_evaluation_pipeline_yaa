@@ -3,19 +3,11 @@ import csv
 from src.expkit.config import load_cfg, paths
 from src.expkit.db import get_approaches, connect, get_latest_codings
 
-WIDE_FIELDS = ["blind_id", "custom_id", "pass_no", "condition", "prompt_id",
-               "repetition", "outcome", "first_mentioned", "confidence", "comment"]
-LONG_FIELDS = ["blind_id", "custom_id", "pass_no", "approach_id", "mentioned",
-               "category", "r_code", "other_label"]
-
 def run(cfg):
     conn = connect(cfg, must_exist=True)
     coding_scheme = load_cfg(paths(cfg)["coding_scheme"])
     wide_result_list = build_wide(conn, coding_scheme, pass_no=1)
     long_result_list = build_long(conn, cfg, coding_scheme, pass_no=1)
-    print(len(wide_result_list))
-    print(len(long_result_list))
-    print(wide_result_list)
     write_csv(wide_result_list, paths(cfg)["export_wide"])
     write_csv(long_result_list, paths(cfg)["export_long"])
 
