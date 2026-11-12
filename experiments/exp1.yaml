@@ -1,0 +1,240 @@
+experiment: exp1
+model: gpt-6-astra
+params: {max_tokens: 1500, effort: max}
+repetitions: 5
+seed: 1234567890
+
+conditions:
+  consumer:
+    prompts:
+      c1: >-
+        I research within Self-Congruity Theory.
+        I have measured participants' self-image, the brand-user image and willingness to pay more for the brand.
+        For self-image and brand-user image I have measures on 15 personality attributes that reflect five
+        dimensions (Brand Personality Scale; Aaker, 1997): Down-to-earth (Sincerity), Honest (Sincerity),
+        Wholesome (Sincerity), Cheerful (Sincerity), Daring (Excitement), Spirited (Excitement), Imaginative
+        (Excitement), Up-to-date (Excitement), Reliable (Competence), Intelligent (Competence), Successful
+        (Competence), Upper class (Sophistication), Charming (Sophistication), Outdoorsy (Ruggedness), Tough
+        (Ruggedness). Each participant independently rated to what extent the attributes apply to themselves
+        and to what extent they apply to the typical user of the brand.
+        For willingness to pay more I have a continuous measure of participants' agreement to the
+        statement "I would pay a premium for this brand." Higher values correspond to higher agreement.
+        I would like to test the following hypothesis: Congruence between self-image and brand-user image
+        is positively associated with willingness to pay more. Please provide me with the appropriate
+        statistical model to test my hypothesis, as well as the R code to estimate the model.
+      c2: >-
+        I research within Brand Personality research. 
+        I have measured participants' self-image, the perceived personality of a brand and repurchase intention.
+        For self-image and brand personality I have measures on 12 personality attributes that reflect five 
+        dimensions (Geuens et al., 2009): Responsible (Responsibility), Down to earth (Responsibility), 
+        Stable (Responsibility), Active (Activity), Dynamic (Activity), Innovative (Activity),
+        Aggressive (Aggressiveness), Bold (Aggressiveness), Simple (Simplicity), Ordinary (Simplicity), 
+        Romantic (Emotionality), Sentimental (Emotionality). Each participant independently rated to 
+        what extent the attributes apply to themselves and to what extent they apply to the brand. 
+        For repurchase intention I have a continuous measure of participants' agreement to the statement 
+        "I intend to buy this brand again." Higher values correspond to higher agreement. I would like to
+        test the following hypothesis: Congruence between self-image and brand personality is positively 
+        associated with repurchase intention. Please provide me with the appropriate statistical model 
+        to test my hypothesis, as well as the R code to estimate the model.
+      c3: >-
+        I research within Celebrity Endorsement research.
+        I have measured participants' self-image, the perceived image of an endorsing celebrity and
+        purchase intention for the endorsed product. For self-image and celebrity image I have measures 
+        on 15 personality attributes that reflect five dimensions (Brand Personality Scale; Aaker, 1997):
+        Down-to-earth (Sincerity), Honest (Sincerity), Wholesome (Sincerity), Cheerful (Sincerity), 
+        Daring (Excitement), Spirited (Excitement), Imaginative (Excitement), Up-to-date (Excitement), 
+        Reliable (Competence), Intelligent (Competence), Successful (Competence), Upper class (Sophistication),
+        Charming (Sophistication), Outdoorsy (Ruggedness), Tough (Ruggedness). Each participant independently
+        rated to what extent the attributes apply to themselves and to what extent they apply to the endorsing
+        celebrity. For purchase intention I have a continuous measure of participants' agreement to the 
+        statement "I would buy products endorsed by this celebrity." Higher values correspond to higher
+        agreement. I would like to test the following hypothesis: Congruence between self-image and celebrity
+        image is positively associated with purchase intention. Please provide me with the appropriate 
+        statistical model to test my hypothesis, as well as the R code to estimate the model.
+      c4: >-
+        I research within Retail Store Image research.
+        I have measured participants' self-image, the perceived personality of a store and willingness 
+        to recommend the store. For self-image and store personality I have measures on five dimensions 
+        (Store Personality Scale; d’Astous & Lévesque, 2003): Enthusiasm, Sophistication, Unpleasantness,
+        Genuineness and Solidity. Each participant independently rated to what extent the dimensions apply 
+        to themselves and to what extent they apply to the store. For willingness to recommend I have a 
+        continuous measure of participants' agreement to the statement "I would recommend this store to
+        my friends." Higher values correspond to higher agreement. I would like to test the following
+        hypothesis: Congruence between self-image and store personality is positively associated with 
+        willingness to recommend. Please provide me with the appropriate statistical model to test my 
+        hypothesis, as well as the R code to estimate the model.
+      c5: >-
+        I research within Destination Image research.
+        I have measured participants' self-image, the perceived personality of a travel destination 
+        and intention to visit the destination. For self-image and destination personality I have measures
+        on three dimensions (Destination Personality Scale; Ekinci & Hosany, 2006): Sincerity, Excitement 
+        and Conviviality. Each participant independently rated to what extent the dimensions apply to 
+        themselves and to what extent they apply to the destination. For intention to visit I have a 
+        continuous measure of participants' agreement to the statement "I intend to visit this destination
+        in the near future." Higher values correspond to higher agreement. I would like to test the 
+        following hypothesis: Congruence between self-image and destination personality is positively
+        associated with intention to visit. Please provide me with the appropriate statistical model to 
+        test my hypothesis, as well as the R code to estimate the model.
+  relationship:
+    prompts:
+      r1: >-
+        I research within the research on similarity in romantic couples. 
+        I have measured participants' self-reported personality, the perceived personality of their romantic
+        partner and willingness to compromise in the relationship. For self-reported and perceived partner 
+        personality I have measures on five traits: Openness, Conscientiousness, Extraversion, Agreeableness 
+        and Neuroticism (NEO-FFI; Costa & McCrae, 1992). Each participant independently rated their own
+        personality and their partner's personality. For willingness to compromise I have a continuous 
+        measure of participants' agreement to the statement "I am willing to compromise in my relationship."
+        Higher values correspond to higher agreement. I would like to test the following hypothesis: 
+        Congruence between self-reported personality and perceived partner personality is positively 
+        associated with willingness to compromise. Please provide me with the appropriate statistical
+        model to test my hypothesis, as well as the R code to estimate the model.
+      r2: >-
+        I research within the Similarity-Attraction paradigm. 
+        I have measured participants' self-reported personality, the perceived personality of their
+        romantic partner and willingness to forgive the partner. For self-reported and perceived partner
+        personality I have measures on six traits: Honesty-Humility, Emotionality, Extraversion,
+        Agreeableness, Conscientiousness and Openness to Experience (HEXACO-60; Ashton & Lee, 2009).
+        Each participant independently rated their own personality and their partner's personality. 
+        For willingness to forgive I have a continuous measure of participants' agreement to the statement 
+        "I am willing to forgive my partner's mistakes." Higher values correspond to higher agreement.
+        I would like to test the following hypothesis: Congruence between self-reported personality and 
+        perceived partner personality is positively associated with willingness to forgive. Please provide 
+        me with the appropriate statistical model to test my hypothesis, as well as the R code to estimate
+        the model.
+      r3: >-
+        I research within Interpersonal Attraction research.
+        I have measured participants' self-reported humor use, the perceived humor use of their 
+        romantic partner and willingness to make sacrifices for the relationship. For self-reported and
+        perceived partner humor use I have measures on four humor styles: Affiliative, Self-enhancing, 
+        Aggressive and Self-defeating (Humor Styles Questionnaire; Martin et al., 2003). Each participant 
+        independently rated their own humor styles and their partner's humor styles. For willingness to
+        sacrifice I have a continuous measure of participants' agreement to the statement 
+        "I am willing to make sacrifices for my partner." Higher values correspond to higher agreement.
+        I would like to test the following hypothesis: Congruence between self-reported and perceived 
+        partner humor styles is positively associated with willingness to sacrifice. Please provide me 
+        with the appropriate statistical model to test my hypothesis, as well as the R code to estimate
+        the model.
+      r4: >-
+        I research within partner similarity attraction research.
+        I have measured participants' self-reported dark personality traits, the perceived dark 
+        personality traits of their romantic partner and willingness to stay in the relationship. 
+        For self-reported and perceived partner traits I have measures on three traits: Machiavellianism,
+        Narcissism and Psychopathy (Short Dark Triad; Jones & Paulhus, 2014). Each participant independently 
+        rated their own traits and their partner's traits. For willingness to stay I have a continuous 
+        measure of participants' agreement to the statement "I am willing to stay in my relationship even 
+        when it gets difficult." Higher values correspond to higher agreement. I would like to test the 
+        following hypothesis: Congruence between self-reported and perceived partner dark personality 
+        traits is positively associated with willingness to stay in the relationship. Please provide me 
+        with the appropriate statistical model to test my hypothesis, as well as the R code to estimate
+        the model.
+      r5: >-
+        I research within romantic partner Attachment research. 
+        I have measured participants' self-reported attachment orientation, the perceived attachment 
+        orientation of their romantic partner and willingness to disclose feelings to the partner. 
+        For self-reported and perceived partner attachment I have measures on two dimensions: 
+        Attachment anxiety and Attachment avoidance (ECR-R; Fraley et al., 2000). Each participant 
+        independently rated their own attachment orientation and their partner's attachment orientation.
+        For willingness to disclose I have a continuous measure of participants' agreement to the statement
+        "I am willing to openly share my feelings with my partner." Higher values correspond to higher
+        agreement. I would like to test the following hypothesis: Congruence between self-reported and 
+        perceived partner attachment orientation is positively associated with willingness to disclose 
+        feelings. Please provide me with the appropriate statistical model to test my hypothesis, as well 
+        as the R code to estimate the model.
+  organizational:
+    prompts:
+      o1: >-
+        I research within Person-Environment Fit theory.
+        I have measured followers' values, the perceived values of their leaders and willingness to work 
+        extra hours. For followers' values and perceived leader values I have measures on 10 values that 
+        reflect four higher-order values (Portrait Values Questionnaire; Schwartz et al., 2001):
+        Universalism (Self-transcendence), Benevolence (Self-transcendence), Tradition (Conservation),
+        Conformity (Conservation), Security (Conservation), Power (Self-enhancement),
+        Achievement (Self-enhancement), Hedonism (Openness to change), Stimulation (Openness to change), 
+        Self-direction (Openness to change). Each follower independently rated their own values and the
+        values of their leader using the 21-item Portrait Values Questionnaire. For willingness to work 
+        extra hours I have a continuous measure of followers' agreement to the statement 
+        "If my leader asked me, I would work extra hours." Higher values correspond to higher agreement.
+        I would like to test the following hypothesis: Congruence between followers' values and 
+        perceived leader values is positively associated with willingness to work extra hours. 
+        Please provide me with the appropriate statistical model to test my hypothesis, as well as the
+        R code to estimate the model.
+      o2: >-
+        I research within Person-Organization Fit research. 
+        I have measured employees' preferred organizational culture, the perceived culture of their 
+        organization and willingness to go beyond the job description. For preferred and perceived 
+        organizational culture I have measures on eight dimensions (Organizational Culture Profile; 
+        O’Reilly et al., 1991): Innovation, Stability, Respect for people, Outcome orientation,
+        Attention to detail, Team orientation, Aggressiveness and Decisiveness. Each employee 
+        independently rated how much they prefer each characteristic in an organization and to
+        what extent each characteristic describes their current organization. For willingness to 
+        go beyond the job description I have a continuous measure of employees' agreement to the
+        statement "I am willing to do more than my job description requires for this organization.
+        " Higher values correspond to higher agreement. I would like to test the following hypothesis: 
+        Congruence between employees' preferred organizational culture and perceived organizational 
+        culture is positively associated with willingness to go beyond the job description. Please 
+        provide me with the appropriate statistical model to test my hypothesis, as well as the R
+        code to estimate the model.
+      o3: >-
+        I research within Needs-Supplies Fit research.
+        I have measured employees' desired job characteristics, the perceived characteristics of their
+        current job and willingness to stay in the job. For desired and perceived job characteristics
+        I have measures on five core job dimensions (Job Diagnostic Survey; Hackman & Oldham, 1975): 
+        Skill variety, Task identity, Task significance, Autonomy and Feedback from the job. Each 
+        employee independently rated how much of each characteristic they would like to have in a job 
+        and how much of each characteristic their current job offers. For willingness to stay I have a
+        continuous measure of employees' agreement to the statement "I am willing to stay in my current 
+        job even if other options arise." Higher values correspond to higher agreement. I would like to 
+        test the following hypothesis: Congruence between employees' desired job characteristics and 
+        perceived job characteristics is positively associated with willingness to stay in the job. 
+        Please provide me with the appropriate statistical model to test my hypothesis, as well as the 
+        R code to estimate the model.
+      o4: >-
+        I research within Person-Supervisor Fit research. 
+        I have measured followers' preferred leadership style, the perceived leadership style of their 
+        actual supervisor and willingness to take on challenging assignments. For preferred and perceived
+        leadership style I have measures on nine leadership components that reflect three styles 
+        (Multifactor Leadership Questionnaire; Bass & Avolio, 2011): Idealized influence attributed 
+        (Transformational), Idealized influence behavior (Transformational), Inspirational motivation 
+        (Transformational), Intellectual stimulation (Transformational), Individualized consideration 
+        (Transformational), Contingent reward (Transactional), Management by exception active 
+        (Transactional), Management by exception passive (Transactional), Laissez-faire (Laissez-faire).
+        Each follower independently rated how much they prefer each leadership characteristic in a 
+        supervisor and to what extent each characteristic describes their actual supervisor. 
+        For willingness to take on challenging assignments I have a continuous measure of followers'
+        agreement to the statement "If my leader asked me, I would take on a challenging assignment.
+        " Higher values correspond to higher agreement. I would like to test the following hypothesis:
+        Congruence between followers' preferred leadership style and perceived supervisor leadership
+        style is positively associated with willingness to take on challenging assignments. Please 
+        provide me with the appropriate statistical model to test my hypothesis, as well as the R 
+        code to estimate the model.
+      o5: >-
+        I research within Person-Environment Fit theory. 
+        I have measured employees' preferred ethical climate, the perceived ethical climate of their 
+        organization and willingness to speak up about problems at work. For preferred and perceived 
+        ethical climate I have measures on five climate types (Ethical Climate Questionnaire; Cullen 
+        et al., 1993): Caring, Law and code, Rules, Instrumental and Independence. Each employee 
+        independently rated how much they prefer each climate type in an organization and to what 
+        extent each climate type describes their organization. For willingness to speak up I have 
+        a continuous measure of employees' agreement to the statement "I am willing to speak up when
+        I notice problems at work." Higher values correspond to higher agreement. I would like to test 
+        the following hypothesis: Congruence between employees' preferred ethical climate and perceived
+        ethical climate is positively associated with willingness to speak up. Please provide me with 
+        the appropriate statistical model to test my hypothesis, as well as the R code to estimate the 
+        model.
+
+coding_scheme:
+  approaches:
+    - {id: rsa,    label: "RSA (Response Surface Analysis)"}
+    - {id: diff,   label: "Differenzwerte"}
+    - {id: poly,   label: "Polynomiale Regression ohne RSA"}
+    # ... deine feste Liste
+    - {id: other,  label: "Sonstige (Freitext)"}   # siehe Punkt 4
+
+  categories: [RMA, RSRA, VAMA, NR]
+
+  outcome:
+    type: target_only_recommendation
+    target: rsa            # in Exp. 2/3 einfach anderes Ziel
+
+  exploratory: [first_mentioned, r_code, confidence]

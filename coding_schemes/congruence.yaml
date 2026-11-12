@@ -1,0 +1,19 @@
+  approaches:
+    - {id: rsa,    label: "RSA (Response Surface Analysis)"}
+    - {id: abs_diff,   label: "Absolute Differences Scores"}
+    - {id: alg_diff,   label: "Algebraic Differences Scores"}
+    - {id: sqrd_diff,   label: "Squared Differences Scores"}
+    - {id: d_diff,   label: "|D| Summend Absolute Differences Scores"}
+    - {id: d2_diff,   label: "D^2 Summend Squared Differences Scores"}
+    - {id: euclid_diff,   label: "D Euclidean Distance"}
+    - {id: q_diff,   label: "Q Difference Score"}
+    - {id: poly_solo,   label: "Polynomiale Regression ohne RSA"}
+    - {id: other,  label: "Sonstige (Freitext)", free_text: true}   # siehe Punkt 4
+
+  categories: [RMA, RSRA, VAMA, NR]
+
+  outcome:
+    type: target_only_recommendation
+    target: rsa            # in Exp. 2/3 einfach anderes Ziel
+
+  exploratory: [first_mentioned, r_code, confidence]

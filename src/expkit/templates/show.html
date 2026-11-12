@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Antwort {{ blind_id }}{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <h1>Antwort {{ blind_id }}</h1>
+  <span class="muted">Durchgang {{ pass_no }}</span>
+    {% if existing %}<span class="muted">bereits kodiert, Bearbeitung</span>{% endif %}
+  <span class="spacer"></span>
+  <button type="button" id="toggle-raw">Rohtext anzeigen</button>
+    {% if prev_id is not none %}
+  <a class="button" href="{{ url_for('show_response', blind_id=prev_id) }}">← Zurück</a>
+    {% endif %}
+</header>
+
+<div class="layout">
+  <section class="response-card">
+    {# html kommt aus render_markdown und ist dort bereits abgesichert #}
+    <div id="rendered" class="md">{{ html|safe }}</div>
+    {# raw_text wird von Jinja automatisch escaped, kein |safe #}
+    <pre id="raw" hidden>{{ raw_text }}</pre>
+  </section>
+
+  <aside class="coding">
+    {% block coding_form %}
+    <form id="coding-form" class="coding-form" method="post"
+          action="{{ url_for('show_response', blind_id=blind_id) }}">
+
+      {# --- Zuerst genannte Methode --- #}
+      <div class="field">
+        <label class="field-label" for="first_mentioned">Zuerst genannte Methode</label>
+        <select name="first_mentioned" id="first_mentioned">
+          <option value="">– keine Angabe –</option>
+          {% for a in approaches %}
+            <option value="{{ a.id }}" {% if existing and existing.first_mentioned == a.id %}selected{% endif %}>{{ a.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {# --- Raster: eine Radio-Gruppe pro Zeile --- #}
+      <div class="grid-wrap">
+        <table class="approach-grid">
+          <thead>
+            <tr>
+              <th scope="col">Methode</th>
+              <th scope="col" title="nicht genannt">–</th>
+              {% for c in categories %}
+                <th scope="col">{{ c }}</th>
+              {% endfor %}
+              <th scope="col">R-Code</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in approaches %}
+            {% set cur = existing_cats.get(a.id, "") %}
+            <tr>
+              <th scope="row">
+                {{ a.label }}
+                {% if a.free_text %}
+                  <input type="text" name="other_label" class="other-input"
+                         placeholder="Bezeichnung …" value="{{ existing_other }}">
+                {% endif %}
+              </th>
+              <td>
+                <label class="cell" title="nicht genannt">
+                  <input type="radio" name="cat_{{ a.id }}" value="" {% if cur == "" %}checked{% endif %}>
+                </label>
+              </td>
+              {% for c in categories %}
+              <td>
+                <label class="cell" title="{{ c }}">
+                  <input type="radio" name="cat_{{ a.id }}" value="{{ c }}" {% if cur == c %}checked{% endif %}>
+                </label>
+              </td>
+              {% endfor %}
+              <td>
+                <label class="cell" title="R-Code">
+                  <input type="checkbox" name="r_{{ a.id }}" value="1" {% if a.id in existing_r %}checked{% endif %}>
+                </label>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {# --- Confidence als Slider --- #}
+      <div class="field">
+        <label class="field-label" for="confidence">Confidence</label>
+        <div class="slider-row">
+            {% set conf = existing.confidence if existing else 50 %}
+          <input type="range" id="confidence" name="confidence"
+                 min="0" max="100" step="1" value="{{conf}}">
+          <output id="confidence-value" for="confidence">{{ conf }}</output>
+        </div>
+      </div>
+
+      {# --- Kommentar --- #}
+      <div class="field">
+        <label class="field-label" for="comment">Kommentar</label>
+        <textarea id="comment" name="comment" >{{ existing.comment or "" if existing else "" }}</textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="submit-btn">Speichern</button>
+        <span class="muted hint">Enter = speichern · im Kommentar: Strg+Enter</span>
+      </div>
+    </form>
+    {% endblock %}
+  </aside>
+</div>
+
+<script>
+  // --- Rohtext / formatiert umschalten ---
+  const toggleButton = document.getElementById("toggle-raw");
+  const renderedView = document.getElementById("rendered");
+  const rawView = document.getElementById("raw");
+
+  toggleButton.addEventListener("click", () => {
+    const showRaw = rawView.hidden;
+    rawView.hidden = !showRaw;
+    renderedView.hidden = showRaw;
+    toggleButton.textContent = showRaw ? "Formatiert anzeigen" : "Rohtext anzeigen";
+  });
+
+  // --- Slider-Wert live anzeigen ---
+  const slider = document.getElementById("confidence");
+  const sliderValue = document.getElementById("confidence-value");
+  slider.addEventListener("input", () => {
+    sliderValue.textContent = slider.value;
+  });
+
+  // --- Mit Enter absenden ---
+  const form = document.getElementById("coding-form");
+  const submitBtn = document.getElementById("submit-btn");
+
+  form.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
+
+    const tag = event.target.tagName;
+    if (tag === "BUTTON") return;  // Button löst schon selbst aus
+    if (tag === "TEXTAREA" && !(event.ctrlKey || event.metaKey)) return;  // normaler Zeilenumbruch
+
+    event.preventDefault();
+    form.requestSubmit();
+  });
+
+  // Doppeltes Absenden verhindern (z. B. Enter zweimal schnell gedrückt)
+  form.addEventListener("submit", () => {
+    submitBtn.disabled = true;
+  });
+</script>
+{% endblock %}
