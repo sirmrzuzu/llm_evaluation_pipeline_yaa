@@ -10,6 +10,7 @@ def main():
     args = p.parse_args()
 
     cfg = config.load_cfg(f"experiments/{args.experiment}.yaml")
+    config.validate(cfg,args.experiment)
     if args.step == "prepare":
         build_requests.prepare(cfg)
         print(config.summary(cfg))

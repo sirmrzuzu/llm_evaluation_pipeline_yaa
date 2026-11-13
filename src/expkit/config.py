@@ -13,9 +13,6 @@ def load_cfg(path):
     except yaml.YAMLError as e:
         raise ValueError(f"Config-Datei {path} enthält ungültiges YAML") from e
 
-def validate(cfg):
-    pass
-
 def paths(cfg):
     name_exp = cfg['experiment']
     dir_exp = PROJECT_ROOT / "data" / name_exp
@@ -39,3 +36,7 @@ def summary(cfg):
     Effort: {cfg["params"]["effort"]}
     Max Tokens: {cfg['params']['max_tokens']}
     Repetitions: {cfg["repetitions"]}""")
+
+def validate(cfg, ex_in_args):
+    if cfg["experiment"] != ex_in_args:
+        raise ValueError(f"Achtung Experiment in yaml stimmt nicht mit Aufruf überein{cfg['experiment']} != {ex_in_args}")
