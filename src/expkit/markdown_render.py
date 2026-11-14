@@ -10,6 +10,8 @@ Warum markdown-it-py statt Python-Markdown:
     Sanitizer (bleach/nh3) sicher genug für die Ausgabe mit |safe
   - Links mit gefährlichen Schemata (z. B. javascript:) lehnt die Bibliothek ab
 """
+import re
+import html
 from markdown_it import MarkdownIt
 from pygments import highlight as _pygments_highlight
 from pygments.formatters import HtmlFormatter
@@ -22,6 +24,9 @@ from pygments.util import ClassNotFound
 BREAKS = False
 
 _FORMATTER = HtmlFormatter(nowrap=True)
+# $$...$$, \[...\] und \(...\), auch über mehrere Zeilen
+MATH_RE = re.compile(r"\$\$.+?\$\$|\\\[.+?\\\]|\\\(.+?\\\)", re.DOTALL)
+PLACEHOLDER_RE = re.compile(r"MATHPLACEHOLDER(\d+)END")
 
 
 def _highlight_code(code, lang, attrs):
@@ -46,6 +51,21 @@ def render_markdown(text):
     if not text:
         return ""
     return _MD.render(text)
+
+def render_markdown_with_math(text):
+    stash = []
+
+    def keep(match):
+        stash.append(match.group(0))
+        return f"MATHPLACEHOLDER{len(stash) - 1}END"
+
+    protected = MATH_RE.sub(keep, text)
+    rendered = render_markdown(protected)
+
+    def restore(match):
+        return html.escape(stash[int(match.group(1))])
+
+    return PLACEHOLDER_RE.sub(restore, rendered)
 
 
 # CSS für die Farben im Code (hell und dunkel). Wird einmal berechnet und im

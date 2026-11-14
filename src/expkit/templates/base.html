@@ -157,6 +157,10 @@
     }
     .md th, .md td { border: 1px solid var(--border); padding: 0.4rem 0.75rem; text-align: left; }
     .md th { background: var(--panel); font-weight: 600; }
+
+    .md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+    .md .katex { font-size: 1.05em; }
+
     /* ---------- Kodierformular ---------- */
     .coding-form { display: flex; flex-direction: column; gap: 1.1rem; }
 
@@ -259,6 +263,7 @@
     .empty-state { padding: 2rem 0; }
   </style>
   <style>{{ code_css|safe }}</style>
+    {% block head_extra %}{% endblock %}
 </head>
 <body>
   <div class="page">

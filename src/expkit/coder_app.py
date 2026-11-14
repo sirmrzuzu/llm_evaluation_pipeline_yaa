@@ -5,7 +5,7 @@ from flask import Flask, g, redirect, request, url_for, render_template, app, cu
 from src.expkit.config import load_cfg, paths
 from src.expkit.db import connect, get_all_requests, count_requests, get_response, save_coding, get_coding, is_flagged, \
     clear_flag, set_flag, get_flagged
-from src.expkit.markdown_render import CODE_CSS, render_markdown
+from src.expkit.markdown_render import CODE_CSS, render_markdown, render_markdown_with_math
 
 
 def create_app(cfg, pass_no):
@@ -81,7 +81,7 @@ def create_app(cfg, pass_no):
         return render_template("show.html",
                                blind_id=blind_id,
                                pass_no=pass_no,
-                               html=render_markdown(text),
+                               html=render_markdown_with_math(text),
                                raw_text= text,
                                approaches= current_app.config["APPROACHES"],
                                categories= current_app.config["CATEGORIES"],
