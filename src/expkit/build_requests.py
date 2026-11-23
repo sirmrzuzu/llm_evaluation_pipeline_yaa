@@ -95,5 +95,5 @@ def prepare(cfg):
     conn = connect(cfg, must_exist=False)
     init_schema(conn)
     rows = insert_requests(conn, rqsts)
-    print(f"Inserted {len(rows)} requests into {all_paths['db']}")
+    print(f"Inserted {rows} requests into {all_paths['db']}")
 
