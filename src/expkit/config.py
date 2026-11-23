@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 
 import yaml
@@ -40,3 +41,12 @@ def summary(cfg):
 def validate(cfg, ex_in_args):
     if cfg["experiment"] != ex_in_args:
         raise ValueError(f"Achtung Experiment in yaml stimmt nicht mit Aufruf überein{cfg['experiment']} != {ex_in_args}")
+
+def positive_int(value):
+    try:
+        ivalue = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{value}' ist keine ganze Zahl")
+    if ivalue <= 0:
+        raise argparse.ArgumentTypeError(f"{value} muss größer als 0 sein")
+    return ivalue

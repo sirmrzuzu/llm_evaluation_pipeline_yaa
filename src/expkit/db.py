@@ -48,7 +48,7 @@ def init_schema(conn):
                         approach_id   TEXT NOT NULL,
                         coding_id INTEGER REFERENCES codings(id),
                         other_label TEXT NOT NULL DEFAULT '', 
-                        category TEXT NOT NULL CHECK (category IN ('RMA','RSRA','VAMA','NR')),
+                        category TEXT NOT NULL CHECK (category IN ('RMA','RSRA','VAMA','NR','ERA')),
                         r_code INTEGER NOT NULL DEFAULT 0,
                         PRIMARY KEY (coding_id, approach_id, other_label)
                     )""")

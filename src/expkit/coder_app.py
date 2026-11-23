@@ -123,8 +123,8 @@ def create_app(cfg, pass_no):
 
     return app
 
-def run(cfg):
-    app = create_app(cfg, pass_no=1)
+def run(cfg, pass_no):
+    app = create_app(cfg, pass_no)
     app.run(debug=False, host="127.0.0.1", port=5000)
 
 def get_conn():
