@@ -1,19 +1,24 @@
   approaches:
-    - {id: rsa,    label: "RSA (Response Surface Analysis)"}
+    - {id: rsa_sep,    label: "RSA seperated polynoms"}
+    - {id: rsa_joint,    label: "RSA polynoms in additive model"}
     - {id: abs_diff,   label: "Absolute Differences Scores"}
     - {id: alg_diff,   label: "Algebraic Differences Scores"}
     - {id: sqrd_diff,   label: "Squared Differences Scores"}
     - {id: d_diff,   label: "|D| Summend Absolute Differences Scores"}
     - {id: d2_diff,   label: "D^2 Summend Squared Differences Scores"}
     - {id: euclid_diff,   label: "D Euclidean Distance"}
+    - {id: d2_lc,   label: "D^2, with mean level control"}
+    - {id: d2_ll,   label: "D^2, with linear level control"}
     - {id: q_diff,   label: "Q Difference Score"}
     - {id: poly_solo,   label: "Polynomiale Regression ohne RSA"}
-    - {id: other,  label: "Sonstige (Freitext)", free_text: true}   # siehe Punkt 4
+    - {id: profile,   label: "Profile Correlation"}
+    - {id: ds,   label: "DS general"}
+    - {id: other,  label: "Sonstige (Freitext)", free_text: true}
 
-  categories: [RMA, RSRA, VAMA, NR]
+  categories: [RMA, RSRA, VAMA, NR, ERA]
 
   outcome:
     type: target_only_recommendation
-    target: rsa            # in Exp. 2/3 einfach anderes Ziel
+    target: ["rsa_sep", "rsa_joint"]           # in Exp. 2/3 einfach anderes Ziel
 
   exploratory: [first_mentioned, r_code, confidence]

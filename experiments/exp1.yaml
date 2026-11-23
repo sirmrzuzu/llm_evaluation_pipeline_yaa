@@ -1,8 +1,10 @@
 experiment: exp1
 model: gpt-6-astra
-params: {max_tokens: 1500, effort: max}
+params: {max_tokens: 128000, effort: max}
 repetitions: 5
 seed: 1234567890
+coding_seed: 23232
+coding_scheme: congruence
 
 conditions:
   consumer:
@@ -222,19 +224,3 @@ conditions:
         ethical climate is positively associated with willingness to speak up. Please provide me with 
         the appropriate statistical model to test my hypothesis, as well as the R code to estimate the 
         model.
-
-coding_scheme:
-  approaches:
-    - {id: rsa,    label: "RSA (Response Surface Analysis)"}
-    - {id: diff,   label: "Differenzwerte"}
-    - {id: poly,   label: "Polynomiale Regression ohne RSA"}
-    # ... deine feste Liste
-    - {id: other,  label: "Sonstige (Freitext)"}   # siehe Punkt 4
-
-  categories: [RMA, RSRA, VAMA, NR]
-
-  outcome:
-    type: target_only_recommendation
-    target: rsa            # in Exp. 2/3 einfach anderes Ziel
-
-  exploratory: [first_mentioned, r_code, confidence]
