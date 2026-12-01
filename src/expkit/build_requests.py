@@ -1,6 +1,9 @@
 import json
 import random
 from collections import Counter
+import hashlib
+
+from src.expkit.batch import get_client
 from src.expkit.config import paths
 from src.expkit.db import connect, init_schema, insert_requests
 
@@ -16,16 +19,20 @@ def build_requests(cfg):
     # each combination gets a unique custom_id "{condition}__{prompt_id}__{rep}"
     # returns list[dict]
     reps = cfg["repetitions"]
+    attach = cfg.get("attachments", {})
+    papers_dir = paths(cfg)["papers"]
     rqsts = []
     for rep in range(1,reps + 1):
         for condition, cdict in cfg["conditions"].items():
             for prompt_id, prompt in cdict["prompts"].items():
+                pdf_name = attach.get(condition, {}).get(prompt_id[0])
                 rqsts.append(
                     {"custom_id": build_custom_id(condition, prompt_id, rep),
                      "condition": condition,
                      "prompt_id": prompt_id,
                      "repetition": rep,
                      "prompt_text": prompt,
+                     "pdf_path": papers_dir / pdf_name if pdf_name is not None else None,
                      })
     return rqsts
 
@@ -39,7 +46,34 @@ def assign_blind_ids(rqsts, seed):
     mapping = {r["custom_id"]: blind_id for r,blind_id in list(zip(rqsts_sorted, blind_ids))}
     return [{**r, "blind_id":mapping[r["custom_id"]]} for r in rqsts]
 
-def build_batch_line(rqst, cfg):
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def upload_pdfs(rqsts, cfg, client):
+    # uploads each used PDF once (purpose="user_data") and caches {path: file_id, sha256}
+    # returns dict {Path: file_id}
+    cache_path = paths(cfg)["pdf_files"]
+    cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.exists() else {}
+    file_ids = {}
+    for pdf in sorted({r["pdf_path"] for r in rqsts if r["pdf_path"] is not None}):
+        digest = sha256_file(pdf)
+        entry = cache.get(str(pdf))
+        if entry and entry["sha256"] == digest:      # unverändert -> nicht erneut hochladen
+            file_ids[pdf] = entry["file_id"]
+            continue
+        with open(pdf, "rb") as f:
+            uploaded = client.files.create(file=f, purpose="user_data")
+        cache[str(pdf)] = {"file_id": uploaded.id, "sha256": digest}
+        file_ids[pdf] = uploaded.id
+        print(f"Uploaded {pdf.name} -> {uploaded.id}")
+    cache_path.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+    return file_ids
+
+def build_batch_line(rqst, cfg, file_ids):
     # enhances a request with Batch Api required parameters from config into a batch_line
     # returns dict
     model = cfg["model"]
@@ -47,19 +81,27 @@ def build_batch_line(rqst, cfg):
     effort = cfg["params"]["effort"]
     cid = rqst["custom_id"]
     prompt_text = rqst["prompt_text"]
+    pdf = rqst.get("pdf_path")
 
-    batch_line = {
+    if pdf is None:
+        content = prompt_text                      # NI, R, TO: unverändert
+    else:
+        content = [                                # RM: PDF + Prompt
+            {"type": "input_file", "file_id": file_ids[pdf]},
+            {"type": "input_text", "text": prompt_text},
+        ]
+
+    return {
         "custom_id": cid,
         "method": "POST",
         "url": "/v1/responses",
         "body": {
             "model": model,
-            "input": [{"role": "user", "content": prompt_text}],
+            "input": [{"role": "user", "content": content}],
             "reasoning": {"effort": effort},
-            "max_output_tokens": max_tokens
+            "max_output_tokens": max_tokens,
         },
     }
-    return batch_line
 
 def write_jsonl(lines, path):
     with open(path, "w", encoding="utf-8") as f:
@@ -78,14 +120,20 @@ def prepare(cfg):
         raise ValueError(f"repeating custom_ids: {dups}")
     rqsts = assign_blind_ids(rqsts, cfg["seed"])
 
-    # tailors a ready api Batch line from each request
-    batch_lines = []
-    for rqst in rqsts:
-        batch_line = build_batch_line(rqst, cfg)
-        batch_lines.append(batch_line)
+    for r in rqsts:
+        if r["condition"] == "DS_RM":
+            print(r["prompt_id"], "->", r["pdf_path"].name)
+    print(sum(r["pdf_path"] is not None for r in rqsts), "Requests mit PDF")
 
     all_paths = paths(cfg)
     all_paths["dir"].mkdir(parents=True, exist_ok=True)
+
+    file_ids = {}
+    if any(r["pdf_path"] is not None for r in rqsts):
+        file_ids = upload_pdfs(rqsts, cfg, get_client())
+
+    # tailors a ready api Batch line from each request
+    batch_lines = [build_batch_line(rqst, cfg, file_ids) for rqst in rqsts]
 
     # Als Batch API input_file speichern
     write_jsonl(batch_lines, all_paths["batch_input"])

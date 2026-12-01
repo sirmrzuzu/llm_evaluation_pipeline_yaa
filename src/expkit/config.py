@@ -27,6 +27,8 @@ def paths(cfg):
         "export_wide": dir_exp / f"{name_exp}_wide.csv",
         "export_long": dir_exp / f"{name_exp}_long.csv",
         "coding_scheme": PROJECT_ROOT / "coding_schemes" / f"{cfg["coding_scheme"]}.yaml",
+        "papers": PROJECT_ROOT / "papers",
+        "pdf_files": dir_exp / "pdf_files.json",
     }
     return locations
 
