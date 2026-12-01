@@ -31,15 +31,15 @@ def submit(cfg):
             completion_window="24h",
             metadata={"description": cfg["experiment"]},
         )
-        # Batch ID zur Sicherheit in der Konsole ausgeben
+        # Print batch ID to the console as a precaution
         print(f"Batch_id: {batch.id}")
 
-        # In JSON-Datei speichern
+        # Save to JSON file
         with open(paths(cfg)["batch_info"], "w", encoding="utf-8") as f:
             json.dump(batch.model_dump(), f, indent=2, ensure_ascii=False)
-        print("Batch-Infos wurden in batch_info.json gespeichert.")
+        print("Batch info was saved to batch_info.json.")
 
-        # In DB speichern
+        # Save to DB
         insert_batch(conn, batch.id, batch.status, cfg["params"], cfg["model"], batch.request_counts.total, batch.output_file_id, batch.error_file_id)
     finally:
         conn.close()
@@ -57,7 +57,7 @@ def status(cfg):
         client = get_client()
         batch_id = _get_batch_id(conn)
         batch = client.batches.retrieve(batch_id)
-        print(f"Aktueller Status: {batch.status}")
+        print(f"Current status: {batch.status}")
         update_batch(conn, batch_id, batch.status, batch.output_file_id, batch.error_file_id)
     finally:
         conn.close()
@@ -98,7 +98,7 @@ def fetch(cfg):
             rspns = [{**r, "batch_id": batch_id} for r in rspns]
             insert_responses(conn, rspns)
         else:
-            print("No Error file found")
+            print("No error file found")
     finally:
         conn.close()
 
@@ -134,6 +134,7 @@ def dig(data, *keys, default=None):
     return current
 
 def get_text(full_response):
+    # extracts the response text from a full response
     output_list = dig(full_response, "response", "body", "output")
     if not output_list:
         return None

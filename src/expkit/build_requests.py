@@ -62,7 +62,7 @@ def upload_pdfs(rqsts, cfg, client):
     for pdf in sorted({r["pdf_path"] for r in rqsts if r["pdf_path"] is not None}):
         digest = sha256_file(pdf)
         entry = cache.get(str(pdf))
-        if entry and entry["sha256"] == digest:      # unverändert -> nicht erneut hochladen
+        if entry and entry["sha256"] == digest:      # unchanged -> do not upload again
             file_ids[pdf] = entry["file_id"]
             continue
         with open(pdf, "rb") as f:
@@ -84,9 +84,9 @@ def build_batch_line(rqst, cfg, file_ids):
     pdf = rqst.get("pdf_path")
 
     if pdf is None:
-        content = prompt_text                      # NI, R, TO: unverändert
+        content = prompt_text                      # NI, R, TO: unchanged
     else:
-        content = [                                # RM: PDF + Prompt
+        content = [                                # RM: PDF + prompt
             {"type": "input_file", "file_id": file_ids[pdf]},
             {"type": "input_text", "text": prompt_text},
         ]
@@ -123,7 +123,7 @@ def prepare(cfg):
     for r in rqsts:
         if r["condition"] == "DS_RM":
             print(r["prompt_id"], "->", r["pdf_path"].name)
-    print(sum(r["pdf_path"] is not None for r in rqsts), "Requests mit PDF")
+    print(sum(r["pdf_path"] is not None for r in rqsts), "requests with PDF")
 
     all_paths = paths(cfg)
     all_paths["dir"].mkdir(parents=True, exist_ok=True)
@@ -135,13 +135,12 @@ def prepare(cfg):
     # tailors a ready api Batch line from each request
     batch_lines = [build_batch_line(rqst, cfg, file_ids) for rqst in rqsts]
 
-    # Als Batch API input_file speichern
+    # Save as Batch API input_file
     write_jsonl(batch_lines, all_paths["batch_input"])
     print(f"Wrote Batch API input_file in {all_paths['batch_input']}")
 
-    # In DB speichern
+    # Save to DB
     conn = connect(cfg, must_exist=False)
     init_schema(conn)
     rows = insert_requests(conn, rqsts)
     print(f"Inserted {rows} requests into {all_paths['db']}")
-

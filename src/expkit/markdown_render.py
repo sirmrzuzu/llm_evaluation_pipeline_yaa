@@ -1,14 +1,14 @@
-"""Markdown -> HTML, angelehnt an die Darstellung in der OpenAI-Oberfläche.
+"""Markdown -> HTML, modeled on the rendering in the OpenAI interface.
 
 Installation:  pip install markdown-it-py pygments
 
-Warum markdown-it-py statt Python-Markdown:
-  - CommonMark-konform und damit nah an dem, was Chat-Oberflächen anzeigen
-  - Tabellen und Durchgestrichenes (GitHub-Stil) lassen sich einschalten
-  - mit html=False wird rohes HTML im Text NICHT ausgeführt, sondern als
-    sichtbarer Text ausgegeben. Dadurch ist das Ergebnis ohne zusätzlichen
-    Sanitizer (bleach/nh3) sicher genug für die Ausgabe mit |safe
-  - Links mit gefährlichen Schemata (z. B. javascript:) lehnt die Bibliothek ab
+Why markdown-it-py instead of Python-Markdown:
+  - CommonMark-compliant, and therefore close to what chat interfaces display
+  - Tables and strikethrough (GitHub style) can be enabled
+  - with html=False, raw HTML in the text is NOT executed but output as
+    visible text. This makes the result safe enough for output with |safe
+    without an additional sanitizer (bleach/nh3)
+  - Links with dangerous schemes (e.g. javascript:) are rejected by the library
 """
 import re
 import html
@@ -18,19 +18,19 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import get_lexer_by_name
 from pygments.util import ClassNotFound
 
-# Einzelne Zeilenumbrüche innerhalb eines Absatzes: False = wie Standard-Markdown
-# (Umbruch wird zum Leerzeichen). Auf True stellen, falls die Antworten in der
-# OpenAI-Oberfläche an diesen Stellen sichtbar umbrechen.
+# Single line breaks within a paragraph: False = like standard Markdown
+# (the break becomes a space). Set to True if the responses in the
+# OpenAI interface visibly break at these points.
 BREAKS = False
 
 _FORMATTER = HtmlFormatter(nowrap=True)
-# $$...$$, \[...\] und \(...\), auch über mehrere Zeilen
+# $$...$$, \[...\] and \(...\), also across multiple lines
 MATH_RE = re.compile(r"\$\$.+?\$\$|\\\[.+?\\\]|\\\(.+?\\\)", re.DOTALL)
 PLACEHOLDER_RE = re.compile(r"MATHPLACEHOLDER(\d+)END")
 
 
 def _highlight_code(code, lang, attrs):
-    """Färbt einen Code-Block ein. Leerer Rückgabewert = normale, escapte Ausgabe."""
+    """Applies syntax highlighting to a code block. An empty return value means normal, escaped output."""
     if not lang:
         return ""
     try:
@@ -47,7 +47,7 @@ _MD = MarkdownIt(
 
 
 def render_markdown(text):
-    """Gibt HTML zurück. Leerer oder fehlender Text ergibt einen leeren String."""
+    """Returns HTML. Empty or missing text results in an empty string."""
     if not text:
         return ""
     return _MD.render(text)
@@ -68,8 +68,8 @@ def render_markdown_with_math(text):
     return PLACEHOLDER_RE.sub(restore, rendered)
 
 
-# CSS für die Farben im Code (hell und dunkel). Wird einmal berechnet und im
-# base.html eingebunden, siehe context_processor in der Flask-App.
+# CSS for the code colors (light and dark). Computed once and included in
+# base.html, see context_processor in the Flask app.
 _LIGHT = HtmlFormatter(style="default").get_style_defs("pre code")
 _DARK = HtmlFormatter(style="monokai").get_style_defs("pre code")
 CODE_CSS = (

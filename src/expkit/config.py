@@ -1,6 +1,5 @@
 import argparse
 from pathlib import Path
-
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -10,11 +9,14 @@ def load_cfg(path):
         with open(path, "r", encoding="utf-8") as f:
             return yaml.safe_load(f)
     except FileNotFoundError:
-        raise FileNotFoundError(f"Config-Datei nicht gefunden: {path}") from None
+        raise FileNotFoundError(f"Config-File not found: {path}") from None
     except yaml.YAMLError as e:
-        raise ValueError(f"Config-Datei {path} enthält ungültiges YAML") from e
+        raise ValueError(f"Config-File {path} contains invalid YAML") from e
 
 def paths(cfg):
+    """
+    returns a dict {path_key: path} for the given cfg
+    """
     name_exp = cfg['experiment']
     dir_exp = PROJECT_ROOT / "data" / name_exp
     locations = {
@@ -42,13 +44,13 @@ def summary(cfg):
 
 def validate(cfg, ex_in_args):
     if cfg["experiment"] != ex_in_args:
-        raise ValueError(f"Achtung Experiment in yaml stimmt nicht mit Aufruf überein{cfg['experiment']} != {ex_in_args}")
+        raise ValueError(f"Warning: The experiment in YAML does not match the parsed argument. {cfg['experiment']} != {ex_in_args}")
 
 def positive_int(value):
     try:
         ivalue = int(value)
     except ValueError:
-        raise argparse.ArgumentTypeError(f"'{value}' ist keine ganze Zahl")
+        raise argparse.ArgumentTypeError(f"'{value}' is not a valid positive integer")
     if ivalue <= 0:
-        raise argparse.ArgumentTypeError(f"{value} muss größer als 0 sein")
+        raise argparse.ArgumentTypeError(f"{value} needs to be a positive integer")
     return ivalue

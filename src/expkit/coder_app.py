@@ -186,11 +186,11 @@ def parse_form(form, scheme_approaches, categories):
 
     first = form.get("first_mentioned") or None
     if first is not None and first not in valid_ids:
-        abort(400, "Ungültige first_mentioned")
+        abort(400, "Invalid first_mentioned")
 
     confidence = form.get("confidence", type=int)
     if confidence is None or not 0 <= confidence <= 100:
-        abort(400, "Ungültige Confidence")
+        abort(400, "Invalid confidence")
 
     coding = {
         "first_mentioned": first,
@@ -205,7 +205,7 @@ def parse_form(form, scheme_approaches, categories):
         if category == "":
             continue
         if category not in categories:
-            abort(400, f"Ungültige Kategorie für {a_id}")
+            abort(400, f"Invalid category for {a_id}")
 
         if approach.get("free_text"):
             other_label = (form.get("other_label") or "").strip()

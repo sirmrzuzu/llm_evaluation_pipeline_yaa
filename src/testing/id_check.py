@@ -1,6 +1,8 @@
 """
 Check for duplicate request ids.
 """
+from pathlib import Path
+
 from src.expkit import config
 from src.expkit.batch import get_client, _get_batch_id, split_results, parse_result_line, dig
 from src.expkit.config import paths
@@ -35,6 +37,7 @@ def parse_result_ids(full_rspns):
     return request_ids
 
 if __name__ == "__main__":
+    PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
     experiment = "exp1"
-    cfg = config.load_cfg(f"experiments/{experiment}.yaml")
+    cfg = config.load_cfg(f"{PROJECT_ROOT}/experiments/{experiment}.yaml")
     print_unique_request_ids(cfg)

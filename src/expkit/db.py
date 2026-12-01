@@ -189,7 +189,7 @@ def get_coding(conn, custom_id, pass_no):
     return {**coding, "approaches":approaches}
 
 def get_latest_codings(conn, pass_no):
-    """Eine Zeile pro Request mit der neuesten Kodierung (oder None-Feldern)."""
+    """One row per request with the most recent coding (no None codings)"""
     rows = conn.execute(
         """
             SELECT
@@ -219,7 +219,7 @@ def get_latest_codings(conn, pass_no):
     return [dict(r) for r in rows]
 
 def get_approaches(conn, coding_id):
-    """Liste der gespeicherten Approaches. None, wenn coding_id None ist (keine Kodierung)."""
+    """List of saved approaches. None if coding_id is None (no coding)."""
     if coding_id is None:
         return None
     rows = conn.execute(

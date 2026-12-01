@@ -16,7 +16,7 @@ def derive_outcome(approaches, target):
         return None
 
     def is_target(a):
-        # approach_id == "other" und other_label == "full quadratic" is a special target
+        # approach_id == "other" and other_label == "full quadratic" is a special target
         return (
             a["approach_id"] in target
             or (
@@ -35,35 +35,10 @@ def derive_outcome(approaches, target):
 
     return int(target_is_rma and not others_recommend)
 
-def derive_outcome_original(approaches, target):
-    if approaches is None:
-        return None
-
-    def is_target(a):
-        # approach_id == "other" und other_label == "full quadratic" is a special target
-        return (
-            a["approach_id"] in target
-            or (
-                a["approach_id"] == "other"
-                and a.get("other_label") == "full quadratic"
-            )
-        )
-    target_is_rma = any(
-        is_target(a) and a["category"] == "RMA"
-        for a in approaches
-    )
-    others_recommend = any(
-        not is_target(a) and a["category"] in {"RMA", "RSRA", "VAMA", "ERA"}
-        for a in approaches
-    )
-
-    return int(target_is_rma and not others_recommend)
-
 def build_wide(conn, coding_scheme, pass_no):
     request_results = get_latest_codings(conn, pass_no)
     return [{**rr,
              "outcome": derive_outcome(get_approaches(conn, rr["coding_id"]), coding_scheme["outcome"]["target"]),
-             "outcome_original": derive_outcome_original(get_approaches(conn, rr["coding_id"]), coding_scheme["outcome"]["target"]),
              "pass_no":  pass_no} for rr in request_results]
 
 def build_long(conn, cfg, coding_scheme, pass_no):
@@ -91,9 +66,9 @@ def build_long(conn, cfg, coding_scheme, pass_no):
 
 def write_csv(rows, path):
     if not rows:
-        print(f"Keine Zeilen für {path}, nichts geschrieben.")
+        print(f"No rows for {path}, nothing written.")
         return
-    fieldnames = list(rows[0].keys())   # alle Felder, in der Reihenfolge des ersten Dicts
+    fieldnames = list(rows[0].keys())
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")

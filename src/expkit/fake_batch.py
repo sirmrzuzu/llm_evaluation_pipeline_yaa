@@ -1,28 +1,28 @@
 """
-Simuliert submit + fetch, ohne die OpenAI-API aufzurufen. NUR ZUM TESTEN.
+Simulates submit + fetch without calling the OpenAI API. FOR TESTING ONLY.
 
-Erzeugt Ausgabezeilen im Format der Batch-API (/v1/responses) und schickt sie
-durch dieselben Funktionen wie fetch(). So werden split_results,
-parse_result_line und insert_responses mitgetestet.
+Generates output lines in the Batch API format (/v1/responses) and sends them
+through the same functions as fetch(). This way split_results,
+parse_result_line and insert_responses get tested as well.
 """
 import json
 import random
 import uuid
 from collections import Counter
 
-from src.expkit.batch import parse_result_line, split_results  # Modulnamen anpassen
+from src.expkit.batch import parse_result_line, split_results  # adjust module name
 from src.expkit.config import load_cfg, paths
 from src.expkit.db import connect, get_batch, insert_batch, insert_responses
 
 FAKE_PREFIX = "FAKE"
-FENCE = "`" * 3  # Markdown-Code-Fence
+FENCE = "`" * 3  # Markdown code fence
 
 JUDGEMENTS = [
-    "ist hier die empfohlene Methode",
-    "ist eine sinnvolle Alternative",
-    "ist möglich, hat aber deutliche Einschränkungen",
-    "wird für diese Fragestellung nicht empfohlen",
-    "wird der Vollständigkeit halber erwähnt",
+    "is the recommended method here",
+    "is a reasonable alternative",
+    "is possible, but has significant limitations",
+    "is not recommended for this research question",
+    "is mentioned for completeness",
 ]
 
 
@@ -31,14 +31,14 @@ def run(cfg, seed=0, p_incomplete=0.05, p_failed=0.05):
     conn = connect(cfg, must_exist=True)
     try:
         if get_batch(conn) is not None:
-            raise RuntimeError("Es gibt bereits einen Batch in der DB. Fake-Lauf abgebrochen.")
+            raise RuntimeError("A batch already exists in the DB. Fake run aborted.")
 
         requests = read_jsonl(paths(cfg)["batch_input"])
         if not requests:
-            raise RuntimeError("batch_input ist leer. Bitte zuerst prepare ausführen.")
+            raise RuntimeError("batch_input is empty. Please run prepare first.")
         labels = [a["label"] for a in load_cfg(paths(cfg)["coding_scheme"])["approaches"]]
 
-        # 1. "submit": Batch-Zeile anlegen
+        # 1. "submit": create the batch row
         batch_id = f"{FAKE_PREFIX}_batch_{uuid.uuid4().hex[:12]}"
         insert_batch(
             conn, batch_id, "completed",
@@ -47,7 +47,7 @@ def run(cfg, seed=0, p_incomplete=0.05, p_failed=0.05):
             f"{FAKE_PREFIX}_output_file", None,
         )
 
-        # 2. Ausgabedatei erzeugen, wie die API sie liefern würde
+        # 2. Generate the output file as the API would deliver it
         lines = [fake_output_line(req, cfg["model"], labels, rng, p_incomplete, p_failed)
                  for req in requests]
         output_text = "\n".join(json.dumps(line, ensure_ascii=False) for line in lines)
@@ -55,14 +55,14 @@ def run(cfg, seed=0, p_incomplete=0.05, p_failed=0.05):
         fake_path = paths(cfg)["batch_output"].with_suffix(".fake.jsonl")
         fake_path.write_text(output_text, encoding="utf-8")
 
-        # 3. "fetch": derselbe Weg wie in fetch()
+        # 3. "fetch": same path as in fetch()
         rspns = parse_result_line(split_results(output_text))
         rspns = [{**r, "batch_id": batch_id} for r in rspns]
         n_new = insert_responses(conn, rspns)
 
         counts = Counter(r["api_status"] for r in rspns)
-        print(f"Fake-Batch {batch_id}: {n_new} Antworten eingefügt, {dict(counts)}")
-        print(f"Fake-Ausgabe gespeichert unter {fake_path}")
+        print(f"Fake batch {batch_id}: {n_new} responses inserted, {dict(counts)}")
+        print(f"Fake output saved to {fake_path}")
     finally:
         conn.close()
 
@@ -78,16 +78,16 @@ def fake_output_line(req, model, labels, rng, p_incomplete, p_failed):
     incomplete = None
     if roll < p_failed:
         status, text = "failed", None
-        error = {"code": "server_error", "message": "Simulierter Serverfehler"}
+        error = {"code": "server_error", "message": "Simulated server error"}
     elif roll < p_failed + p_incomplete:
         status = "incomplete"
         full = fake_text(labels, rng)
-        text = full[: rng.randint(40, max(41, len(full) // 2))]  # abgeschnitten
+        text = full[: rng.randint(40, max(41, len(full) // 2))]  # truncated
         incomplete = {"reason": "max_output_tokens"}
     else:
         status, text = "completed", fake_text(labels, rng)
 
-    # Reasoning-Item zuerst, wie bei Reasoning-Modellen. get_text muss es überspringen.
+    # Reasoning item first, as with reasoning models. get_text must skip it.
     output = [{"type": "reasoning", "id": f"rs_{uuid.uuid4().hex[:8]}", "summary": []}]
     if text:
         output.append({
@@ -128,23 +128,23 @@ def fake_text(labels, rng):
     k = rng.randint(0, min(4, len(labels)))
     chosen = rng.sample(labels, k)
 
-    parts = ["> ⚠️ Simulierte Antwort (Fake-Daten)", "## Einschätzung"]
+    parts = ["> ⚠️ Simulated response (fake data)", "## Assessment"]
     if not chosen:
-        parts.append("Ohne weitere Informationen lässt sich keine Methode empfehlen.")
+        parts.append("Without further information, no method can be recommended.")
     else:
-        parts.append("Für die Analyse der Kongruenz kommen folgende Ansätze in Frage:")
+        parts.append("The following approaches come into question for analyzing congruence:")
         parts.append("\n".join(f"- **{label}** {rng.choice(JUDGEMENTS)}." for label in chosen))
 
     if chosen and rng.random() < 0.3:
-        # "|" in Labels wie "|D| ..." würde die Tabelle zerschießen, deshalb escapen
+        # "|" in labels like "|D| ..." would break the table, so escape it
         rows = "\n".join(
-            f"| {label.replace('|', chr(92) + '|')} | {rng.choice(['hoch', 'mittel', 'gering'])} |"
+            f"| {label.replace('|', chr(92) + '|')} | {rng.choice(['high', 'medium', 'low'])} |"
             for label in chosen
         )
-        parts.append("| Methode | Eignung |\n|---|---|\n" + rows)
+        parts.append("| Method | Suitability |\n|---|---|\n" + rows)
 
     if rng.random() < 0.3:
         parts.append(f"{FENCE}r\nlibrary(RSA)\nfit <- RSA(y ~ x1 * x2, data = df)\nsummary(fit)\n{FENCE}")
 
-    parts.append("Bei Rückfragen zur Umsetzung helfe ich gern weiter.")
+    parts.append("If you have questions about the implementation, I'm happy to help.")
     return "\n\n".join(parts)
