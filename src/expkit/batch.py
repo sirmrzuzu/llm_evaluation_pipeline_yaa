@@ -75,26 +75,22 @@ def fetch(cfg):
             return
         if output_file_id is not None:
             file_response = client.files.content(output_file_id)
-            print(file_response.text) # Debug
             batch_output_path = paths(cfg)["batch_output"]
             if file_response and not batch_output_path.exists():
                 with open(batch_output_path, "wb") as f:
                     f.write(file_response.content)
             rspns = parse_result_line(split_results(file_response.text))
-            print(rspns)
             rspns = [{**r, "batch_id": batch_id} for r in rspns]
             insert_responses(conn, rspns)
         else:
             print("No output file found")
         if error_file_id is not None:
             error_file_response = client.files.content(error_file_id)
-            print(error_file_response.text) # debug
             batch_error_output_path = paths(cfg)["batch_error_output"]
             if error_file_response and not batch_error_output_path.exists():
                 with open(batch_error_output_path, "wb") as f:
                     f.write(error_file_response.content)
             rspns = parse_result_line(split_results(error_file_response.text))
-            print(rspns)
             rspns = [{**r, "batch_id": batch_id} for r in rspns]
             insert_responses(conn, rspns)
         else:
