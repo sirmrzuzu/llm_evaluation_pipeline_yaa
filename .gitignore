@@ -10,4 +10,9 @@ venv.bak/
 data/
 pre_exp/
 
+
 .idea
+/pre_exp/
+/papers/Decuyper_2012.pdf
+/papers/Kressmann_2006.pdf
+/papers/Tepeci_2011.pdf
