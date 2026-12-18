@@ -1,6 +1,6 @@
-# expkit
+# llm Evaluation Pipeline
 
-A small toolkit for running LLM experiments through the OpenAI Batch API and coding the responses with blinded human raters.
+A small pipeline for running LLM experiments through the OpenAI Batch API and coding the responses with blinded human raters.
 
 The pipeline has seven steps:
 
